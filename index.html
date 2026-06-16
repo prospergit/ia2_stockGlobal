@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockGlobal - Gestion de Stock Multi-Agences</title>
+    <meta name="description"
+        content="Solution moderne de gestion et de consultation de stock en ligne pour 10 agences.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Premium Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="theme-dark">
+    <!-- Main Header -->
+    <header class="app-header">
+        <div class="logo-area">
+            <div class="logo-icon-wrapper">
+                <i class="fa-solid fa-boxes-stacked logo-icon"></i>
+            </div>
+            <div class="logo-text">
+                <h1>Stock<span>Global</span></h1>
+                <span class="sub-logo">Multi-Agences Portal</span>
+            </div>
+        </div>
+
+        <!-- Global Quick Statistics -->
+        <div class="header-stats">
+            <div class="header-stat-card" id="stat-total-value">
+                <span class="stat-label">Valeur du Stock</span>
+                <span class="stat-value">0,00 €</span>
+            </div>
+            <div class="header-stat-card" id="stat-total-items">
+                <span class="stat-label">Articles Totaux</span>
+                <span class="stat-value">0</span>
+            </div>
+            <div class="header-stat-card warning" id="stat-low-stock">
+                <span class="stat-label">Stocks Faibles</span>
+                <span class="stat-value">0</span>
+            </div>
+        </div>
+
+        <!-- Actions and Theme Controls -->
+        <div class="header-controls">
+            <button id="themeToggle" class="btn btn-icon" title="Changer de thème">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+            <button id="demoDataBtn" class="btn btn-accent" title="Charger des données de démonstration">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Démo
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="app-container">
+        <!-- Navigation Tabs -->
+        <nav class="app-nav">
+            <button class="nav-tab active" data-tab="tab-global">
+                <i class="fa-solid fa-globe"></i> Vue Globale
+            </button>
+            <button class="nav-tab" data-tab="tab-branches">
+                <i class="fa-solid fa-store"></i> Gestion par Agence
+            </button>
+            <button class="nav-tab" data-tab="tab-analytics">
+                <i class="fa-solid fa-chart-pie"></i> Analyses & Graphiques
+            </button>
+            <button class="nav-tab" data-tab="tab-import-export">
+                <i class="fa-solid fa-file-import"></i> Import / Export
+            </button>
+        </nav>
+
+        <!-- Dynamic Content Area -->
+        <section class="tab-content active" id="tab-global">
+            <!-- Search and Filter Panel -->
+            <div class="control-panel card">
+                <div class="panel-row">
+                    <div class="form-group search-group">
+                        <label for="globalSearch"><i class="fa-solid fa-magnifying-glass"></i> Rechercher</label>
+                        <input type="text" id="globalSearch" placeholder="Rechercher par nom, code ou catégorie...">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryFilter"><i class="fa-solid fa-tags"></i> Catégorie</label>
+                        <select id="categoryFilter" class="styled-select">
+                            <option value="all">Toutes les catégories</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusFilter"><i class="fa-solid fa-triangle-exclamation"></i> État du stock</label>
+                        <select id="statusFilter" class="styled-select">
+                            <option value="all">Tous les états</option>
+                            <option value="in-stock">En stock</option>
+                            <option value="low-stock">Stock faible</option>
+                            <option value="out-of-stock">Rupture de stock</option>
+                        </select>
+                    </div>
+                    <div class="form-group actions-group">
+                        <button id="clearFiltersBtn" class="btn btn-secondary-outline"
+                            title="Réinitialiser les filtres">
+                            <i class="fa-solid fa-filter-circle-xmark"></i> Effacer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Matrix Table Card -->
+            <div class="table-card card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-table-list"></i> Synthèse Globale des Stocks</h2>
+                    <span class="info-badge">10 Agences Affichées</span>
+                </div>
+                <div class="table-responsive-wrapper">
+                    <table class="global-stock-table" id="globalStockTable">
+                        <thead>
+                            <tr>
+                                <th class="sticky-col col-code">Code</th>
+                                <th class="sticky-col col-name">Nom Article</th>
+                                <th>Catégorie</th>
+                                <th>Prix Unit.</th>
+                                <th class="branch-col" data-branch="0">Ag. 1</th>
+                                <th class="branch-col" data-branch="1">Ag. 2</th>
+                                <th class="branch-col" data-branch="2">Ag. 3</th>
+                                <th class="branch-col" data-branch="3">Ag. 4</th>
+                                <th class="branch-col" data-branch="4">Ag. 5</th>
+                                <th class="branch-col" data-branch="5">Ag. 6</th>
+                                <th class="branch-col" data-branch="6">Ag. 7</th>
+                                <th class="branch-col" data-branch="7">Ag. 8</th>
+                                <th class="branch-col" data-branch="8">Ag. 9</th>
+                                <th class="branch-col" data-branch="9">Ag. 10</th>
+                                <th class="total-col">Stock Total</th>
+                                <th class="value-col">Valeur Totale</th>
+                            </tr>
+                        </thead>
+                        <tbody id="globalStockBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-empty-state" id="globalEmptyState" style="display: none;">
+                    <i class="fa-solid fa-box-open empty-icon"></i>
+                    <p>Aucun article trouvé. Essayez de charger les données de démonstration ou d'importer vos données.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Branch Specific Management -->
+        <section class="tab-content" id="tab-branches">
+            <div class="branch-management-layout">
+                <!-- Sidebar controls -->
+                <div class="branch-sidebar card">
+                    <h3><i class="fa-solid fa-store"></i> Sélection de l'Agence</h3>
+                    <div class="form-group">
+                        <label for="branchSelector">Agence active</label>
+                        <select id="branchSelector" class="styled-select branch-select-large">
+                            <!-- Filled by js -->
+                        </select>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h3><i class="fa-solid fa-pen-to-square"></i> Paramètres Agence</h3>
+                    <div class="form-group">
+                        <label for="branchNameInput">Nom personnalisé</label>
+                        <input type="text" id="branchNameInput" placeholder="Ex: Boutique Paris">
+                    </div>
+                    <button id="saveBranchNameBtn" class="btn btn-primary btn-full">
+                        <i class="fa-solid fa-floppy-disk"></i> Enregistrer le nom
+                    </button>
+
+                    <div class="divider"></div>
+
+                    <h3><i class="fa-solid fa-cubes"></i> Actions Globales</h3>
+                    <button id="openAddProductModalBtn" class="btn btn-accent btn-full">
+                        <i class="fa-solid fa-plus"></i> Nouvel Article
+                    </button>
+                    <button id="openGlobalThresholdModalBtn" class="btn btn-secondary-outline btn-full">
+                        <i class="fa-solid fa-sliders"></i> Seuils d'Alerte
+                    </button>
+                </div>
+
+                <!-- Main Branch Inventory Table -->
+                <div class="branch-inventory card">
+                    <div class="card-header">
+                        <div>
+                            <h2 id="selectedBranchTitle">Agence 1</h2>
+                            <p class="subtitle">Gestion des quantités en stock</p>
+                        </div>
+                        <div class="search-mini">
+                            <input type="text" id="branchSearchInput" placeholder="Filtrer l'agence...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive-wrapper">
+                        <table class="branch-stock-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Désignation</th>
+                                    <th>Catégorie</th>
+                                    <th>Prix</th>
+                                    <th>Seuil Alerte</th>
+                                    <th class="qty-control-header">Quantité en Stock</th>
+                                    <th class="action-header">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="branchStockBody">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-empty-state" id="branchEmptyState" style="display: none;">
+                        <i class="fa-solid fa-boxes-packing empty-icon"></i>
+                        <p>Aucun article disponible dans le catalogue.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Analytics -->
+        <section class="tab-content" id="tab-analytics">
+            <!-- Stats row -->
+            <div class="grid-3 stats-row">
+                <div class="analytics-stat-card card">
+                    <div class="icon-circle primary">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Valeur Moyenne par Agence</span>
+                        <span class="stat-number" id="analytics-avg-value">0,00 €</span>
+                    </div>
+                </div>
+                <div class="analytics-stat-card card">
+                    <div class="icon-circle success">
+                        <i class="fa-solid fa-check-double"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Taux de Disponibilité</span>
+                        <span class="stat-number" id="analytics-availability">0 %</span>
+                    </div>
+                </div>
+                <div class="analytics-stat-card card">
+                    <div class="icon-circle danger">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Articles en Rupture Critique</span>
+                        <span class="stat-number" id="analytics-ruptures">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Container -->
+            <div class="charts-layout">
+                <div class="chart-card card">
+                    <h3><i class="fa-solid fa-chart-column"></i> Répartition du Stock par Agence</h3>
+                    <div class="chart-container">
+                        <canvas id="chartBranchDistribution"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card card">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Valeur du Stock par Catégorie</h3>
+                    <div class="chart-container">
+                        <canvas id="chartCategoryShare"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card card full-width">
+                    <h3><i class="fa-solid fa-ranking-star"></i> Top 10 des Articles par Valeur Commerciale</h3>
+                    <div class="chart-container tall">
+                        <canvas id="chartTopProducts"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 4: Import / Export -->
+        <section class="tab-content" id="tab-import-export">
+            <div class="grid-2">
+                <!-- Export Card -->
+                <div class="import-export-card card">
+                    <h3><i class="fa-solid fa-file-export"></i> Exporter les Données</h3>
+                    <p class="description">Générez un fichier de sauvegarde complet contenant toutes les informations
+                        sur vos articles, vos agences et leurs quantités.</p>
+
+                    <div class="actions-row">
+                        <button id="exportJsonBtn" class="btn btn-primary">
+                            <i class="fa-solid fa-file-code"></i> Exporter au format JSON
+                        </button>
+                        <button id="exportCsvBtn" class="btn btn-secondary-outline">
+                            <i class="fa-solid fa-file-csv"></i> Exporter en CSV (Synthèse)
+                        </button>
+                    </div>
+
+                    <div class="text-area-group">
+                        <label for="exportTextarea">Fichier d'export généré</label>
+                        <textarea id="exportTextarea" rows="10" readonly
+                            placeholder="Cliquez sur Exporter pour générer le code..."></textarea>
+                        <button id="copyExportBtn" class="btn btn-sm btn-secondary copy-btn" disabled>
+                            <i class="fa-solid fa-copy"></i> Copier
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Import Card -->
+                <div class="import-export-card card">
+                    <h3><i class="fa-solid fa-file-import"></i> Importer des Données</h3>
+                    <p class="description">Importez une sauvegarde JSON ou chargez des articles. Attention,
+                        l'importation remplacera toutes les données en cours.</p>
+
+                    <div class="import-modes">
+                        <label class="radio-label">
+                            <input type="radio" name="importMode" value="json" checked> Import JSON Complet
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="importMode" value="csv"> Import Catalogue (CSV)
+                        </label>
+                    </div>
+
+                    <div class="file-uploader-area">
+                        <label for="fileInput" class="file-upload-label">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Choisir un fichier ou le glisser ici (.json, .csv)</span>
+                        </label>
+                        <input type="file" id="fileInput" accept=".json,.csv" style="display: none;">
+                    </div>
+
+                    <div class="text-area-group">
+                        <label for="importTextarea">Coller directement les données (JSON ou CSV)</label>
+                        <textarea id="importTextarea" rows="8" placeholder="Collez votre JSON ou CSV ici..."></textarea>
+                    </div>
+
+                    <button id="runImportBtn" class="btn btn-accent btn-full">
+                        <i class="fa-solid fa-check"></i> Lancer l'importation
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Add Product -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalProductTitle"><i class="fa-solid fa-circle-plus"></i> Ajouter un nouvel article</h3>
+                <button class="close-modal-btn" id="closeProductModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="productCode">Code de l'article *</label>
+                            <input type="text" id="productCode" required placeholder="Ex: ART-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="productName">Nom de l'article *</label>
+                            <input type="text" id="productName" required placeholder="Ex: PC Portable Ultra">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="productCategory">Catégorie *</label>
+                            <input type="text" id="productCategory" required
+                                placeholder="Ex: Électronique, Mobilier...">
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">Prix Unitaire (€) *</label>
+                            <input type="number" id="productPrice" step="0.01" min="0" required
+                                placeholder="Ex: 899.99">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="productAlertThreshold">Seuil d'alerte global</label>
+                            <input type="number" id="productAlertThreshold" min="0" value="5"
+                                placeholder="Par défaut: 5">
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <h4>Stocks Initiaux par Agence</h4>
+                    <div class="initial-stocks-grid" id="initialStocksContainer">
+                        <!-- 10 inputs populated by JS -->
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary-outline"
+                            id="cancelProductModalBtn">Annuler</button>
+                        <button type="submit" class="btn btn-accent"><i class="fa-solid fa-floppy-disk"></i>
+                            Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Global Settings / Thresholds -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-card mini">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sliders"></i> Seuils d'Alerte par Défaut</h3>
+                <button class="close-modal-btn" id="closeSettingsModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="description">Définissez le seuil de quantité en dessous duquel un article est considéré comme
+                    en "Stock Faible" s'il n'a pas de seuil personnalisé.</p>
+                <div class="form-group">
+                    <label for="globalThresholdInput">Seuil par défaut</label>
+                    <input type="number" id="globalThresholdInput" min="0" value="5">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary-outline" id="cancelSettingsModalBtn">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="saveSettingsBtn">Appliquer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="toast-notification">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span class="toast-message">Action effectuée avec succès</span>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+
+</html>

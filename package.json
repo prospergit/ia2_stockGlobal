@@ -1,0 +1,16 @@
+{
+  "name": "stock-global",
+  "version": "1.0.0",
+  "description": "Application de Gestion de Stock Multi-Agences",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y live-server --port=5173"
+  },
+  "keywords": [
+    "stock",
+    "multi-agences",
+    "dashboard"
+  ],
+  "author": "",
+  "license": "ISC"
+}
