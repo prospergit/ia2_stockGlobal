@@ -865,7 +865,7 @@ function renderAnalytics() {
         data: {
             labels: state.branches.map(b => b.name),
             datasets: [{
-                label: 'Valeur du stock (€)',
+                label: 'Valeur du stock (FCFA)',
                 data: branchValues,
                 backgroundColor: 'rgba(99, 102, 241, 0.65)',
                 borderColor: '#6366f1',
@@ -948,7 +948,7 @@ function renderAnalytics() {
         data: {
             labels: sortedProds.map(p => `${p.name} (${p.code})`),
             datasets: [{
-                label: 'Valeur Totale (€)',
+                label: 'Valeur Totale (FCFA)',
                 data: sortedProds.map(p => p.value),
                 backgroundColor: 'rgba(14, 165, 233, 0.65)',
                 borderColor: '#0ea5e9',
@@ -999,13 +999,13 @@ function handleExportCsv() {
         const totalQty = p.stocks.reduce((a, b) => a + b, 0);
         const totalValue = totalQty * p.price;
         
-        csvContent += `"${p.code}";"${p.name.replace(/"/g, '""')}";"${p.category}";${p.price.toFixed(2).replace('.', ',')};`;
+        csvContent += `"${p.code}";"${p.name.replace(/"/g, '""')}";"${p.category}";${p.price.toFixed(0)};`;
         
         p.stocks.forEach(qty => {
             csvContent += `${qty};`;
         });
         
-        csvContent += `${totalQty};${totalValue.toFixed(2).replace('.', ',')}\n`;
+        csvContent += `${totalQty};${totalValue.toFixed(0)}\n`;
     });
 
     // Convert CSV to Downloadable File trigger
@@ -1196,7 +1196,11 @@ function applyTheme() {
 
 // Format Currency
 function formatCurrency(value) {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(value);
+    const formatted = new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    }).format(value);
+    return `${formatted} FCFA`;
 }
 
 // DOM loaded init entry point
